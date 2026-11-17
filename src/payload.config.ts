@@ -111,7 +111,36 @@ export default buildConfig({
     // conservando el almacenamiento en disco de `Media.staticDir`.
     vercelBlobStorage({
       enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
-      collections: { media: true, "document-files": true },
+      // `disablePayloadAccessControl: true` en las imágenes: sin esto, CADA
+      // lectura pasa por la función serverless de Payload, que internamente
+      // hace `head()` + `fetch()` contra Blob SIN caché (no-store) en cada
+      // request — la propia librería del plugin lo hace así (`getFile.js`), no
+      // es configurable. Con tráfico real eso agota la cuota gratuita de
+      // "Simple Operations" de Blob en días, y al agotarse esas llamadas
+      // empiezan a fallar: la función responde 204 y la imagen se ve rota,
+      // aunque el archivo siga intacto en el almacenamiento (pasó en noviembre
+      // de 2026). Con el flag activo, Payload entrega la URL absoluta del store
+      // (`*.public.blob.vercel-storage.com`) y el navegador la lee directo del
+      // CDN de Blob, que sí cachea: cero lecturas repetidas por visita.
+      //
+      // Los PDF (`document-files`) se quedan a propósito detrás de Payload. Sus
+      // nombres en el almacenamiento están corridos y el nombre correcto se
+      // fuerza con el atributo `download` (CLAUDE.md, trampa 9), que el
+      // navegador solo respeta en enlaces del mismo dominio: servidos desde el
+      // CDN de Blob se descargarían otra vez con el nombre equivocado. Se
+      // descargan poco, así que no pesan en la cuota. Para pasarlos también al
+      // CDN, primero hay que correr `npm run fix:document-filenames`.
+      //
+      // No afecta la portabilidad hacia las cuentas de INCAR² (ver
+      // `docs/migracion-de-cuenta.md`): la URL no se guarda, Payload la
+      // recalcula en cada lectura a partir del `filename` y el token vigente
+      // (ver el hook `afterRead` del plugin), así que tras moverse a un store
+      // nuevo con `scripts/migrate-blob.mjs` las URLs resuelven solas, sin
+      // reescribir nada en la base.
+      collections: {
+        media: { disablePayloadAccessControl: true },
+        "document-files": true,
+      },
       // OJO: no reactivar `clientUploads` sin probarlo a fondo en producción.
       // Se activó para saltar el límite de 4,5 MB de la función serverless, y el
       // resultado fue peor: el panel daba la subida por buena, creaba la ficha

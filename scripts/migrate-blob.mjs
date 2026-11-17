@@ -6,9 +6,13 @@
  * Si no se copia, el sitio nuevo queda sin ninguna imagen ni PDF.
  *
  * Conserva el `pathname` de cada archivo, que es lo que importa: la base de
- * datos guarda rutas relativas del propio sitio (`/api/media/file/<archivo>`),
- * nunca la URL absoluta del store. Por eso NO hay que reescribir nada en la
- * base después de copiar.
+ * datos NO guarda la URL del archivo, solo su `filename`. La URL (absoluta al
+ * CDN de Blob en las imágenes, relativa al sitio en los PDF — ver
+ * `disablePayloadAccessControl` en payload.config.ts) la recalcula Payload en
+ * cada lectura a partir del `filename` y el `BLOB_READ_WRITE_TOKEN` vigente,
+ * así que tras cambiar de store con este script, el sitio nuevo resuelve solo
+ * a las URLs correctas. Por eso NO hay
+ * que reescribir nada en la base después de copiar.
  *
  * Es idempotente: los archivos que ya existen en el destino se omiten, de modo
  * que puede reanudarse si se corta a medias.
