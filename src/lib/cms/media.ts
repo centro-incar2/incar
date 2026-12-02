@@ -17,6 +17,23 @@ export const mediaUrl = (
   return undefined;
 };
 
+/** Devuelve las dimensiones intrínsecas de una imagen del CMS si están disponibles. */
+export const mediaDimensions = (
+  value: number | Media | null | undefined,
+): { width?: number; height?: number } => {
+  if (
+    value &&
+    typeof value === "object" &&
+    typeof value.width === "number" &&
+    value.width > 0 &&
+    typeof value.height === "number" &&
+    value.height > 0
+  ) {
+    return { width: value.width, height: value.height };
+  }
+  return {};
+};
+
 /**
  * `true` si la URL apunta a un archivo administrado por el panel.
  *

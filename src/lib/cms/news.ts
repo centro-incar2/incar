@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import type { Media } from "@/payload-types";
 import { news as staticNews } from "@/content/news";
 import { getCms } from "./payload";
-import { mediaUrl } from "./media";
+import { mediaDimensions, mediaUrl } from "./media";
 import { blocksToLexical } from "./lexical";
 import { useStaticCms } from "./source";
 
@@ -13,6 +13,8 @@ export interface CmsNewsArticle {
   title: Record<Locale, string>;
   date: string;
   image: string;
+  imageWidth?: number;
+  imageHeight?: number;
   imageAlt: Record<Locale, string>;
   sourceUrl: string;
   excerpt: Record<Locale, string>;
@@ -26,6 +28,8 @@ export interface CmsNewsArticle {
 /** Una imagen de la galería, con su URL ya resuelta. */
 export interface CmsGalleryImage {
   url: string;
+  width?: number;
+  height?: number;
   alt: Record<Locale, string>;
 }
 
@@ -64,20 +68,29 @@ const pickContent = (
  */
 const toGallery = (rows: RawNews["gallery"]): CmsGalleryImage[] =>
   (rows ?? [])
-    .map((row) => ({ url: mediaUrl(row.image) ?? "", alt: text(row.alt) }))
+    .map((row) => ({
+      url: mediaUrl(row.image) ?? "",
+      ...mediaDimensions(row.image),
+      alt: text(row.alt),
+    }))
     .filter((item) => item.url.length > 0);
 
-const toCard = (doc: RawNews): CmsNewsArticle => ({
-  slug: doc.slug,
-  title: text(doc.title),
-  date: doc.date,
-  image: mediaUrl(doc.image) ?? "",
-  imageAlt: text(doc.imageAlt),
-  sourceUrl: doc.sourceUrl ?? "",
-  excerpt: text(doc.excerpt),
-  featured: Boolean(doc.featured),
-  gallery: toGallery(doc.gallery),
-});
+const toCard = (doc: RawNews): CmsNewsArticle => {
+  const dims = mediaDimensions(doc.image);
+  return {
+    slug: doc.slug,
+    title: text(doc.title),
+    date: doc.date,
+    image: mediaUrl(doc.image) ?? "",
+    imageWidth: dims.width,
+    imageHeight: dims.height,
+    imageAlt: text(doc.imageAlt),
+    sourceUrl: doc.sourceUrl ?? "",
+    excerpt: text(doc.excerpt),
+    featured: Boolean(doc.featured),
+    gallery: toGallery(doc.gallery),
+  };
+};
 
 const fetchAll = async (): Promise<RawNews[]> => {
   const cms = await getCms();

@@ -81,17 +81,31 @@ export default async function NewsDetailPage({
           </div>
         </div>
 
-        {/* Imagen destacada (a sangre completa) */}
-        <figure className="relative mx-auto mt-10 aspect-[21/9] w-full max-w-5xl overflow-hidden bg-navy-900 lg:rounded-2xl">
-          <CmsImage
-            src={article.image}
-            alt={article.imageAlt[locale]}
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 1024px"
-            className="object-cover"
-          />
-        </figure>
+        {/* Imagen destacada: respeta tamaño y orientación sin recortar */}
+        {article.image.trim().length > 0 ? (
+          <figure className="mx-auto mt-10 flex w-full max-w-5xl justify-center px-5 lg:px-0">
+            <CmsImage
+              src={article.image}
+              alt={article.imageAlt[locale]}
+              width={article.imageWidth ?? 0}
+              height={article.imageHeight ?? 0}
+              priority
+              sizes="(max-width: 1024px) 100vw, 1024px"
+              className="h-auto max-h-[80vh] w-auto max-w-full rounded-2xl object-contain"
+            />
+          </figure>
+        ) : (
+          <figure className="relative mx-auto mt-10 aspect-[21/9] w-full max-w-5xl overflow-hidden bg-navy-900 lg:rounded-2xl">
+            <CmsImage
+              src=""
+              alt={article.imageAlt[locale]}
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 1024px"
+              className="object-cover"
+            />
+          </figure>
+        )}
 
         {/* Contenido verbatim */}
         <div className="mx-auto max-w-3xl px-5 py-12">

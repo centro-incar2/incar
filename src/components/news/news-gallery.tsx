@@ -69,12 +69,20 @@ export function NewsGallery({
       aria-label={labels.region}
       className="mx-auto mt-12 max-w-3xl px-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal"
     >
-      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-navy-900">
+      <div
+        className={
+          unaSola
+            ? "relative mx-auto w-fit max-w-full overflow-hidden rounded-2xl bg-navy-900"
+            : "relative overflow-hidden rounded-2xl bg-navy-900"
+        }
+      >
         {images.map((imagen, i) => (
           <div
-            key={imagen.url}
-            className={`absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none ${
-              i === actual ? "opacity-100" : "opacity-0"
+            key={`${imagen.url}-${i}`}
+            className={`flex items-center justify-center transition-opacity duration-500 motion-reduce:transition-none ${
+              i === actual
+                ? "relative z-10 opacity-100"
+                : "pointer-events-none absolute inset-0 opacity-0"
             }`}
             // Las láminas ocultas no deben ser navegables por teclado.
             {...(i === actual ? {} : { inert: "" as unknown as boolean })}
@@ -83,9 +91,10 @@ export function NewsGallery({
             <CmsImage
               src={imagen.url}
               alt={imagen.alt[locale]}
-              fill
+              width={imagen.width ?? 0}
+              height={imagen.height ?? 0}
               sizes="(max-width: 768px) 100vw, 768px"
-              className="object-cover"
+              className="block h-auto max-h-[75vh] w-auto max-w-full rounded-2xl object-contain"
             />
           </div>
         ))}
@@ -96,7 +105,7 @@ export function NewsGallery({
               type="button"
               onClick={() => ir(actual - 1)}
               aria-label={labels.previous}
-              className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-navy-950/70 text-white transition-colors hover:bg-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              className="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-navy-950/70 text-white transition-colors hover:bg-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
             >
               <span aria-hidden="true">←</span>
             </button>
@@ -104,7 +113,7 @@ export function NewsGallery({
               type="button"
               onClick={() => ir(actual + 1)}
               aria-label={labels.next}
-              className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-navy-950/70 text-white transition-colors hover:bg-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              className="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-navy-950/70 text-white transition-colors hover:bg-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
             >
               <span aria-hidden="true">→</span>
             </button>
