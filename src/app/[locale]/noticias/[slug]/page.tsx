@@ -11,7 +11,6 @@ import {
 } from "@/lib/cms/news";
 import { NewsCard } from "@/components/news/news-card";
 import { ShareButtons } from "@/components/publications/share-buttons";
-import { ExternalLinkButton } from "@/components/ui/button";
 import { RichContent } from "@/components/ui/rich-text";
 import { CmsImage } from "@/components/ui/cms-image";
 import { NewsGallery } from "@/components/news/news-gallery";
@@ -123,17 +122,6 @@ export default async function NewsDetailPage({
               }}
             />
           ) : null}
-
-          <div className="mt-8">
-            <ExternalLinkButton
-              href={article.sourceUrl}
-              target="_blank"
-              variant="outline"
-              size="md"
-            >
-              {t("sourceLink")}
-            </ExternalLinkButton>
-          </div>
 
           <div className="mt-10 border-t border-white/10 pt-6">
             <ShareButtons title={article.title[locale]} />
