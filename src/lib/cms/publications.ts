@@ -45,8 +45,26 @@ interface RawPublication {
   content?: PerLocale<SerializedEditorState>;
 }
 
+interface LexicalNodeLike {
+  type?: string;
+  text?: string;
+  children?: LexicalNodeLike[];
+}
+
+const isNonEmptyNode = (node?: LexicalNodeLike | null): boolean => {
+  if (!node) return false;
+  if (node.type === "text") return Boolean(node.text?.trim());
+  if (node.type === "linebreak" || node.type === "tab") return false;
+  if (Array.isArray(node.children)) return node.children.some(isNonEmptyNode);
+  return true;
+};
+
+/**
+ * Payload guarda un párrafo vacío (`root.children: [{ type: "paragraph", children: [] }]`)
+ * al limpiar el editor Lexical desde el panel; solo cuenta como detalle si hay contenido real.
+ */
 const isNonEmptyState = (state?: SerializedEditorState | null): boolean =>
-  Boolean(state?.root?.children?.length);
+  isNonEmptyNode(state?.root as LexicalNodeLike | undefined);
 
 const hasContent = (content?: PerLocale<SerializedEditorState>): boolean =>
   Boolean(content && (isNonEmptyState(content.es) || isNonEmptyState(content.en)));
@@ -64,8 +82,10 @@ const pickContent = (
   value?: PerLocale<SerializedEditorState>,
 ): Record<Locale, SerializedEditorState> | undefined => {
   if (!hasContent(value)) return undefined;
-  const es = value?.es ?? value?.en;
-  const en = value?.en ?? value?.es;
+  const esState = isNonEmptyState(value?.es) ? value?.es : undefined;
+  const enState = isNonEmptyState(value?.en) ? value?.en : undefined;
+  const es = esState ?? enState;
+  const en = enState ?? esState;
   if (!es || !en) return undefined;
   return { es, en };
 };
